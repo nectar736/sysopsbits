@@ -5,6 +5,7 @@ Run from the repo root:
 
 For each standard post in tutorials/, project-management/, comparisons/ and tools/ it writes,
 between <!-- auto:NAME:start --> / <!-- auto:NAME:end --> markers (so a re-run replaces them):
+  auto:byline    the visible author byline, right after the h1 in the post header
   auto:toc       table of contents from the body's h2 headings (only when there are 3 or more),
                  placed after the post header; h2 elements without an id get one
   auto:cta       a study-guide box after the body, only for indexed posts that have no
@@ -41,6 +42,10 @@ PRODUCTS = {
                  href='https://buymeacoffee.com/mattyhip/e/564665', image='psm1-exam-cracker.jpg', width=1152, height=1728,
                  blurb='The Scrum Guide distilled into 14 pages, plus an 80-question practice exam with an annotated answer key.'),
 }
+
+# Visible author byline under every post title (links to the About page, matching the JSON-LD author)
+BYLINE = ('<div class="post-byline">By <a href="../about.html" rel="author">Matthew Hippensteel</a>, PMP'
+          ' <span aria-hidden="true">&middot;</span> Systems Administrator</div>')
 
 COFFEE_ICON = ('<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'
                '<path d="M2,21H20V19H2M20,18H8V6H20M20,3H8V5H20M16,10V8H18V10M16,14V12H18V14M16,18V16H18V18M7,9V7H15V9M7,13V11H15V13M7,17V15H15V17"/></svg>')
@@ -200,6 +205,11 @@ def apply(html, post, posts):
     body_end = footer if footer != -1 else art_end
     body, items = heading_ids(html[start:body_end])
     html = html[:start] + body + html[body_end:]
+
+    # Author byline under the title, inside the post header
+    hdr = html.index('<header class="post-header">')
+    h1_end = html.index('</h1>', hdr) + len('</h1>')
+    html = html[:h1_end] + _block('byline', BYLINE, ' ' * 20) + html[h1_end:]
 
     # Table of contents after the post header
     toc = toc_html(items)

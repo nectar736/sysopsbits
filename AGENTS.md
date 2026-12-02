@@ -35,7 +35,7 @@ git add -A && git commit -m "msg" && git push
 /partials/               # header.html, footer.html (inlined into pages), head/category-nav/newsletter (unused)
 /scripts/
   sync_partials.py       # Inline partials into every page
-  build_article_extras.py# TOC, study-guide CTA, coffee link and related posts in every standard post
+  build_article_extras.py# Author byline, TOC, study-guide CTA, coffee link and related posts in every standard post
   restyle_pages.py       # One-off redesign edits; `--check` proves page heads did not change
   check_site.py          # contrast | adsense | idempotent | all
   vendor/                # Dev-only Node tooling: build.mjs, serve.mjs, Playwright tests (node_modules is git-ignored)
@@ -53,7 +53,7 @@ docs/superpowers/        # Design specs (specs/) and implementation plans (plans
 
 ## SEO / Monetization Conventions (keep when adding pages)
 - Every page head: title, meta description, canonical, `og:*` + `twitter:*` with `og:image`, favicon links, font `<link>` (no CSS `@import`), the inline theme script, one JSON-LD `@graph` (BlogPosting + BreadcrumbList for posts), gtag, and exactly one AdSense script. Copy the head of an existing post.
-- Add new posts to `sitemap.xml`, `llms.txt`, `categories.html`, and their category listing page, then **run `python scripts/build_article_extras.py`** (regenerates the TOC, CTA and related posts in every post).
+- Add new posts to `sitemap.xml`, `llms.txt`, `categories.html`, and their category listing page, then **run `python scripts/build_article_extras.py`** (regenerates the byline, TOC, CTA and related posts in every post).
 - Amazon links: `target="_blank" rel="sponsored nofollow noopener"`, the standard disclosure box at the top of the article (must include "As an Amazon Associate I earn from qualifying purchases."), and **no typed-in Amazon prices or star ratings** (use price tiers: $, $$, $$$).
 - Author name is **Matthew Hippensteel** everywhere: `<meta name="author">`, the JSON-LD Person `name`, and the `.author-bio` link text (copy the bio from an existing post).
 - Unlisted posts (Nov 2026, for AdSense review): 8 weak posts and 3 Amazon gear guides carry `<meta name="robots" content="noindex, follow">` and are removed from the sitemap, llms.txt, listings, and categories.html. They stay online. Re-list one only after rewriting it with first-hand detail: restore the robots tag, then add it back to those indexes. The list lives in the commit that unlisted them.

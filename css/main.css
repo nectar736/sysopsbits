@@ -1001,6 +1001,25 @@ article.post > .container {
   color: var(--text-secondary);
 }
 
+.post-byline {
+  margin: -0.25rem 0 1rem;
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+}
+
+.post-byline a {
+  color: var(--text-primary);
+  font-weight: 500;
+  text-decoration: none;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.post-byline a:hover,
+.post-byline a:focus-visible {
+  color: var(--accent-text);
+  border-bottom-color: var(--accent-text);
+}
+
 .post-featured-image {
   margin: 1.5rem 0 0;
 }

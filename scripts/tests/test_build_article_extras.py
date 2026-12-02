@@ -118,6 +118,18 @@ class ApplyTests(unittest.TestCase):
         self.assertLess(end, out.index('</article>'))
         self.assertGreater(out.index('auto:post-end:start'), out.index('<div class="post-content">'))
 
+    def test_apply_adds_byline_under_the_title(self):
+        out = apply(PAGE % FOOTER, self.me, self.posts)
+        self.assertEqual(out.count('<!-- auto:byline:start -->'), 1)
+        start = out.index('auto:byline:start')
+        self.assertGreater(start, out.index('</h1>'))
+        self.assertLess(start, out.index('</header>'))
+        self.assertIn('<div class="post-byline">By <a href="../about.html" rel="author">Matthew Hippensteel</a>, PMP'
+                      ' <span aria-hidden="true">&middot;</span> Systems Administrator</div>', out)
+
+    def test_apply_byline_on_noindex_posts_too(self):
+        self.assertIn('class="post-byline"', apply(PAGE % FOOTER, post('tutorials/me.html', noindex=True), self.posts))
+
     def test_apply_is_idempotent(self):
         once = apply(PAGE % FOOTER, self.me, self.posts)
         self.assertEqual(apply(once, self.me, self.posts), once)
