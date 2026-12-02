@@ -42,6 +42,23 @@ for (const path of ['/tutorials/az-140-practice-test.html', '/tutorials/az-900-p
   }
 }
 
+test('AZ-900 practice test has 15 questions weighted 4 / 6 / 5 by domain', async ({ page }) => {
+  await page.goto('/tutorials/az-900-practice-test.html');
+  await expect(page.locator('.question-nav-btn')).toHaveCount(15);
+  await expect(page.locator('#quiz-progress')).toHaveText('Question 1 of 15');
+  await expect(page.locator('.section-stats')).toContainText('15 questions');
+  await expect(page).toHaveTitle(/15 Free Questions/);
+  const split = await page.evaluate(() => questions.reduce((acc, q) => { acc[q.domain] = (acc[q.domain] || 0) + 1; return acc; }, {}));
+  expect(split).toEqual({ 'Cloud Concepts': 4, 'Azure Architecture & Services': 6, 'Management & Governance': 5 });
+  const shapes = await page.evaluate(() => questions.map((q, i) => q.id === i + 1 && q.options.length === 4 && q.correct >= 0 && q.correct < 4 && q.explanation.length > 40));
+  expect(shapes.every(Boolean)).toBe(true);
+  for (let i = 0; i < 15; i++) {
+    await page.locator('.options-list label').first().click();
+    await page.locator('#next-btn').click();
+  }
+  await expect(page.locator('#results-area')).toContainText('out of 15 questions');
+});
+
 test('EVM quiz page renders in both themes without errors', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
