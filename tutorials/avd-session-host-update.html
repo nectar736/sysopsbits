@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AVD Session Host Update: Replace Your Image Safely | SysOpsBits</title>
+    <meta name="description" content="Use session host update in Azure Virtual Desktop to roll out a new image in batches. Covers requirements, portal and PowerShell steps, and failures.">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <link rel="canonical" href="https://sysopsbits.com/tutorials/avd-session-host-update.html">
+    <meta name="author" content="Matthew Hippensteel">
+    <meta property="og:site_name" content="SysOpsBits">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="AVD Session Host Update: Replace Your Image Without Rebuilding the Host Pool">
+    <meta property="og:description" content="Use session host update in Azure Virtual Desktop to roll out a new image in batches. Covers requirements, portal and PowerShell steps, and failures.">
+    <meta property="og:url" content="https://sysopsbits.com/tutorials/avd-session-host-update.html">
+    <meta property="og:image" content="https://sysopsbits.com/images/avd-session-host-update.jpg">
+    <meta property="og:locale" content="en_US">
+    <meta property="article:published_time" content="2026-12-15">
+    <meta property="article:modified_time" content="2026-12-15">
+    <meta property="article:section" content="Microsoft">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="AVD Session Host Update: Replace Your Image Without Rebuilding the Host Pool">
+    <meta name="twitter:description" content="Use session host update in Azure Virtual Desktop to roll out a new image in batches. Covers requirements, portal and PowerShell steps, and failures.">
+    <meta name="twitter:image" content="https://sysopsbits.com/images/avd-session-host-update.jpg">
+    <meta name="theme-color" content="#0a0a0f">
+    <link rel="icon" href="../favicon.ico" sizes="32x32">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/shortcodes.css">
+    <script>try{var t=localStorage.getItem('theme');if(t==='light'||(!t&&!matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('light-mode')}catch(e){}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BlogPosting", "headline": "AVD Session Host Update: Replace Your Image Without Rebuilding the Host Pool", "name": "AVD Session Host Update: Replace Your Image Without Rebuilding the Host Pool", "description": "Use session host update in Azure Virtual Desktop to roll out a new image in batches. Covers requirements, portal and PowerShell steps, and failures.", "image": ["https://sysopsbits.com/images/avd-session-host-update.jpg"], "datePublished": "2026-12-15", "dateModified": "2026-12-15", "author": {"@type": "Person", "@id": "https://sysopsbits.com/about.html#matthew", "name": "Matthew Hippensteel", "url": "https://sysopsbits.com/about.html", "jobTitle": "Systems Administrator", "sameAs": ["https://www.linkedin.com/in/matthew-hippensteel-pmp-b4a7a8395"]}, "publisher": {"@type": "Organization", "name": "SysOpsBits", "url": "https://sysopsbits.com/", "logo": {"@type": "ImageObject", "url": "https://sysopsbits.com/images/icon-512.png", "width": 512, "height": 512}}, "mainEntityOfPage": "https://sysopsbits.com/tutorials/avd-session-host-update.html", "url": "https://sysopsbits.com/tutorials/avd-session-host-update.html", "articleSection": "Microsoft", "inLanguage": "en-US", "keywords": "azure, avd, az-140, session-host, images"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://sysopsbits.com/"}, {"@type": "ListItem", "position": 2, "name": "Microsoft", "item": "https://sysopsbits.com/microsoft.html"}, {"@type": "ListItem", "position": 3, "name": "AVD Session Host Update: Replace Your Image Without Rebuilding the Host Pool", "item": "https://sysopsbits.com/tutorials/avd-session-host-update.html"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I use session host update on an existing host pool?", "acceptedAnswer": {"@type": "Answer", "text": "Only if you created the pool with a session host configuration. You can't add one to a standard host pool afterward, so you would create a new pool and move your users to it."}}, {"@type": "Question", "name": "Does session host update work with personal host pools?", "acceptedAnswer": {"@type": "Answer", "text": "No. It supports pooled host pools with a session host configuration. Update personal desktops with Intune, Configuration Manager, or another patching tool."}}, {"@type": "Question", "name": "Will users lose their data during an update?", "acceptedAnswer": {"@type": "Answer", "text": "Profiles stored in FSLogix containers stay on the file share and attach to the new host. Files saved on the session host's own disk are lost, because the service deletes the original VM."}}, {"@type": "Question", "name": "How long does a session host update take?", "acceptedAnswer": {"@type": "Answer", "text": "Microsoft estimates about 20 minutes per session host. Hosts in the same batch update together, so ten hosts with a batch size of three take roughly 80 minutes plus the sign-out delay for each round."}}, {"@type": "Question", "name": "Can I roll back a session host update?", "acceptedAnswer": {"@type": "Answer", "text": "The service rolls back a single host that fails during the update. To reverse a completed update, schedule a new one that uses the previous image version."}}]}]}</script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-B67YJF8565"></script>
+    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-B67YJF8565');</script>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3952146885815694" crossorigin="anonymous"></script>
+</head>
+<body data-page="tutorials">
+    <div id="header-placeholder"><!-- partial:header:start -->
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="site-header">
+    <div class="container">
+        <div class="header-content">
+            <div class="site-branding">
+                <a href="../index.html" class="site-title">SysOpsBits<span class="brand-cursor" aria-hidden="true">_</span></a>
+            </div>
+
+            <nav class="main-nav" aria-label="Main">
+                <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav-menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <ul class="nav-menu" id="nav-menu">
+                    <li><a href="../index.html" data-page="index">Home</a></li>
+                    <li><a href="../microsoft.html" data-page="microsoft">Microsoft</a></li>
+                    <li><a href="../project-management.html" data-page="project-management">Project Management</a></li>
+                    <li><a href="../simulation.html" data-page="simulation">Simulation</a></li>
+                    <li class="nav-dropdown">
+                        <button class="dropdown-toggle" type="button" aria-expanded="false" aria-controls="nav-categories">
+                            Categories
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                        </button>
+                        <ul class="dropdown-menu" id="nav-categories">
+                            <li><a href="../microsoft.html" data-page="microsoft">Microsoft</a></li>
+                            <li><a href="../guided-labs.html" data-page="guided-labs">Guided Labs</a></li>
+                            <li><a href="../comparisons.html" data-page="comparisons">Comparisons</a></li>
+                            <li><a href="../project-management.html" data-page="project-management">Project Management</a></li>
+                            <li><a href="../index.html#practice-tests">Free Practice Tests</a></li>
+                            <li><a href="../simulation.html">Help Desk Simulator</a></li>
+                            <li><a href="../categories.html" data-page="categories">All Categories</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="../about.html" data-page="about">About</a></li>
+                    <li><a href="../store.html" data-page="store" class="nav-store">Study Guides</a></li>
+                    <li class="support-link"><a href="https://buymeacoffee.com/mattyhip" target="_blank" rel="noopener" class="bmc-btn" title="Buy me a coffee">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M2,21H20V19H2M20,18H8V6H20M20,3H8V5H20M16,10V8H18V10M16,14V12H18V14M16,18V16H18V18M7,9V7H15V9M7,13V11H15V13M7,17V15H15V17"/>
+                        </svg>
+                        <span>Support</span>
+                    </a></li>
+                </ul>
+                <button class="theme-toggle" type="button" aria-label="Light mode" aria-pressed="false">
+                    <span class="theme-toggle-label" id="theme-label-dark" data-active="true">Dark</span>
+                    <span class="theme-toggle-track">
+                        <span class="theme-toggle-thumb"></span>
+                    </span>
+                    <span class="theme-toggle-label" id="theme-label-light" data-active="false">Light</span>
+                </button>
+            </nav>
+        </div>
+    </div>
+</header>
+<!-- partial:header:end --></div>
+    <main id="main-content">
+        <article class="post">
+            <div class="container">
+                <header class="post-header">
+                    <div class="post-meta">
+                        <a href="../microsoft.html" class="category">Microsoft</a>
+                        <time datetime="2026-12-15">2026-12-15</time>
+                    </div>
+                    <h1>AVD Session Host Update: Replace Your Image Without Rebuilding the Host Pool</h1>
+                    <!-- auto:byline:start --><div class="post-byline">By <a href="../about.html" rel="author">Matthew Hippensteel</a>, PMP <span aria-hidden="true">&middot;</span> Systems Administrator</div><!-- auto:byline:end -->
+                    <p style="color:var(--text-secondary);max-width:700px;margin:0 auto;">Stop building a second set of VMs each time your image changes. Session host update swaps the hosts in batches while users keep working. Learn the requirements, the steps, and the traps.</p>
+                    <div class="post-featured-image">
+                        <img width="1200" height="630" src="../images/avd-session-host-update.jpg" alt="Azure Virtual Desktop session hosts replaced in batches with a new image" loading="eager" fetchpriority="high">
+                    </div>
+                </header>
+                <!-- auto:toc:start --><nav class="post-toc" aria-label="Table of contents"><details><summary>On this page</summary><ol><li><a href="#check-whether-your-host-pool-qualifies">Check whether your host pool qualifies</a></li><li><a href="#what-an-update-changes-and-what-it-keeps">What an update changes, and what it keeps</a></li><li><a href="#how-batches-affect-your-capacity">How batches affect your capacity</a></li><li><a href="#before-you-schedule-a-short-checklist">Before you schedule: a short checklist</a></li><li><a href="#run-the-update-in-the-azure-portal">Run the update in the Azure portal</a></li><li><a href="#run-the-update-with-powershell">Run the update with PowerShell</a></li><li><a href="#if-an-update-fails">If an update fails</a></li><li><a href="#why-this-matters-for-az-140">Why this matters for AZ-140</a></li><li><a href="#frequently-asked-questions">Frequently Asked Questions</a></li></ol></details></nav><!-- auto:toc:end -->
+
+                <div class="post-content">
+                    <div class="callout callout-info">
+                        <p><strong>Short answer:</strong> Session host update replaces the VMs in an Azure Virtual Desktop host pool with new ones built from your latest image, a batch at a time. Azure Virtual Desktop warns users, drains each host, builds the replacement, and joins it back to the same pool. It works on pooled host pools that have a session host configuration, and you can't add that configuration to an existing standard pool. Anything you changed by hand on a host is gone after the update.</p>
+                    </div>
+
+                    <p>You know the old routine. Build a new image, deploy ten new session hosts next to the ten old ones, set drain mode, wait for users to log off, then delete the old VMs and hope you picked the right ones. Next month you do it again.</p>
+
+                    <p>Session host update does that work for you. This guide covers what your pool needs, how batches affect capacity, the portal and PowerShell steps, and the mistakes that leave you with half an updated pool.</p>
+
+                    <h2 id="check-whether-your-host-pool-qualifies">Check whether your host pool qualifies</h2>
+                    <p>Your pool needs a session host configuration, the object that stores the image, VM size, disk type, and join settings for every host. You choose this when you create the pool, and you can't change it later.</p>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th></th><th>Pool with session host configuration</th><th>Standard pool</th></tr></thead>
+                            <tbody>
+                                <tr><td>Session host update</td><td>Yes</td><td>No</td></tr>
+                                <tr><td>Host pool type</td><td>Pooled only</td><td>Pooled or personal</td></tr>
+                                <tr><td>How you add hosts</td><td>Set a number, and the service builds them to match</td><td>You deploy VMs and register them with a token</td></tr>
+                                <tr><td>How you change the image</td><td>Schedule an update</td><td>Redeploy hosts yourself, or use your own pipeline</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>If you're on a standard pool, create a new pool with a configuration and move your users across. Our <a href="az-140-deploy-host-pool-step-by-step.html">host pool lab guide</a> builds one from scratch. All the hosts in the pool must sit in the same Azure region and resource group, and the feature runs only in the global Azure cloud.</p>
+
+                    <h2 id="what-an-update-changes-and-what-it-keeps">What an update changes, and what it keeps</h2>
+                    <p>You can change these settings in an update:</p>
+                    <ul>
+                        <li>The image, from Azure Marketplace, an Azure Compute Gallery, or a managed image</li>
+                        <li>VM size, disk type, and security type</li>
+                        <li>The domain join credentials, local administrator credentials, and a custom PowerShell script</li>
+                    </ul>
+                    <p>You can't change the OS disk size or switch between Active Directory and Microsoft Entra join. The network, region, and availability settings carry over.</p>
+                    <p>Each new VM keeps the old host's Windows computer name, while the Azure VM name gains a date and time suffix. Update any script that looks for VMs by exact name.</p>
+                    <p>User profiles survive because FSLogix stores them on a file share, away from the host. Files saved to a local disk on the host don't. If you haven't set up profile containers yet, start with the <a href="az-140-fslogix-profile-containers-guide.html">FSLogix profile containers guide</a>.</p>
+
+                    <h2 id="how-batches-affect-your-capacity">How batches affect your capacity</h2>
+                    <p>Azure Virtual Desktop updates one host first, called the initial. If that host fails, the update stops and the other hosts stay as they were. After it succeeds, the service moves on in batches of the size you choose.</p>
+                    <p>Take a pool of ten hosts with a batch size of three. You get the initial host, then three batches of three. At least seven hosts stay available the whole time, and a host takes about 20 minutes. Compare three batch sizes for the same pool:</p>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th>Batch size (10 hosts)</th><th>Hosts available</th><th>Rounds, including the initial</th><th>Rough time</th></tr></thead>
+                            <tbody>
+                                <tr><td>1</td><td>9</td><td>10</td><td>About 3 hours 20 minutes</td></tr>
+                                <tr><td>3</td><td>7</td><td>4</td><td>About 1 hour 20 minutes</td></tr>
+                                <tr><td>5</td><td>5</td><td>3</td><td>About 1 hour</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>Those times come from Microsoft's 20-minute figure, and your sign-out delay adds to each round. Pick the largest batch that still leaves room for the users you expect during the window.</p>
+
+                    <h2 id="before-you-schedule-a-short-checklist">Before you schedule: a short checklist</h2>
+                    <ol>
+                        <li><strong>Turn off autoscale</strong> for the pool. A scaling plan that stays on can make the update fail.</li>
+                        <li><strong>Remove resource locks</strong> from the hosts and their resource group, since the service has to delete VMs.</li>
+                        <li><strong>Check your vCPU quota</strong> for the new VM size, and any Azure Policy that could block a deployment.</li>
+                        <li><strong>Check the image.</strong> The gallery must be in the same subscription as the host pool. Keep at least two replicas, and match the VM generation. Trusted Launch needs Generation 2. If you captured the image from a live session host, delete <code>C:\packages\plugin</code> before the capture, or the new VMs can't join the pool.</li>
+                        <li><strong>Assign a managed identity</strong> to the pool. Microsoft says pools with a session host configuration will need one to add hosts after a future service update.</li>
+                        <li><strong>Move manual changes</strong> into the image, Intune, Group Policy, or the custom script.</li>
+                    </ol>
+
+                    <div class="callout callout-warning">
+                        <p><strong>Watch out:</strong> Did you install a certificate, edit the registry, or copy a file onto a running host? The update deletes that VM. The same goes for the Azure Monitor agent, which the update doesn't reinstall. Use Azure Policy to deploy the agent so that new hosts pick it up.</p>
+                    </div>
+
+                    <h2 id="run-the-update-in-the-azure-portal">Run the update in the Azure portal</h2>
+                    <ol>
+                        <li>Open <strong>Azure Virtual Desktop &gt; Host pools</strong>, select your pool, then <strong>Session hosts</strong>.</li>
+                        <li>Select <strong>Manage session host update &gt; New update</strong>.</li>
+                        <li>On <strong>Basics</strong>, set the batch size. The page shows how many hosts stay available.</li>
+                        <li>On <strong>Session hosts</strong>, choose the new image. Change the VM size or disk type if you need to.</li>
+                        <li>On <strong>Schedule</strong>, start now or pick a time up to two weeks away. Check the time zone.</li>
+                        <li>On <strong>Notifications</strong>, set the wait before sign-out, from 0 to 60 minutes, and write the message users see.</li>
+                        <li>Review and select <strong>Update</strong>.</li>
+                    </ol>
+                    <p>The default wait is two minutes, which isn't long enough for someone to finish an email and save a spreadsheet. Set 15 or 30, and tell people what to do: "Save your work and sign out. You can sign back in right away."</p>
+                    <p>Early in the update, someone can sign back in to a host that hasn't been replaced yet and get the same message twice. Warn your users about that too.</p>
+                    <p>You can't edit an update after you schedule it. Cancel it and create a new one instead.</p>
+
+                    <h2 id="run-the-update-with-powershell">Run the update with PowerShell</h2>
+                    <p>The cmdlets are still in preview, so install the preview version of the <code>Az.DesktopVirtualization</code> module. Point the configuration at your new image version first:</p>
+                    <pre><code>$pool = @{
+    HostPoolName      = 'hp01'
+    ResourceGroupName = 'rg-avd-lab'
+}
+
+# 1. Set the new image
+Update-AzWvdSessionHostConfiguration @pool `
+    -ImageInfoType 'Custom' `
+    -CustomInfoResourceID '&lt;gallery-image-version-resource-id&gt;'
+
+# 2. Set batch size, warning time, and cleanup
+Update-AzWvdSessionHostManagement @pool `
+    -UpdateMaxVmsRemoved 3 `
+    -UpdateLogOffDelayMinute 15 `
+    -UpdateLogOffMessage 'Save your work and sign out. You can sign back in right away.' `
+    -UpdateDeleteOriginalVM:$true
+
+# 3. Start now
+Invoke-AzWvdInitiateSessionHostUpdate @pool
+
+# 4. Check progress
+Get-AzWvdSessionHostManagementsUpdateStatus @pool |
+    FL Status, PercentComplete, ProgressSessionHostsCompleted, ProgressTotalSessionHost</code></pre>
+                    <p>Keep <code>UpdateDeleteOriginalVM</code> set to true, as Microsoft recommends. With false, the old VMs stay behind and you clean them up.</p>
+                    <p>Progress reads 0 percent until the first host finishes, so give it 20 minutes before you worry.</p>
+
+                    <h2 id="if-an-update-fails">If an update fails</h2>
+                    <p>Azure Virtual Desktop tries to roll a failed host back to its old VM to protect your capacity. It finishes the current batch, then marks the update as failed. You can retry or cancel. The timing of the failure tells you where to look:</p>
+                    <ul>
+                        <li><strong>The initial host failed.</strong> Suspect the configuration: a wrong image, missing quota, a bad Key Vault secret, or a policy that denied the VM. A retry won't help until you fix it, so cancel and schedule a new update.</li>
+                        <li><strong>A later batch failed.</strong> The settings already worked once, so this is often a passing fault, such as an agent that didn't register. Retry it.</li>
+                    </ul>
+                    <p>You can pause a running update, and the current batch finishes first. Resume it within two weeks or the service cancels it. If you cancel partway, some hosts run the new image and some run the old one. Schedule another update soon so users get the same desktop on each sign-in.</p>
+                    <p>There's no undo button after a successful update. To go back, schedule another update that points to the previous image version. Keep that version in your gallery until the new one has a few quiet weeks behind it.</p>
+
+                    <h2 id="why-this-matters-for-az-140">Why this matters for AZ-140</h2>
+                    <p>The AZ-140 skills outline asks you to "recommend an update strategy for session hosts" and to plan the lifecycle of your images. Learn which pool type supports the feature, why autoscale must be off, and how batch size sets the number of available hosts. The <a href="az-140-avd-resources-services-guide.html">AZ-140 core resources guide</a> shows where the configuration and management policy fit. Then try the <a href="az-140-practice-test.html">free AZ-140 practice test</a> to see where you stand.</p>
+
+                    <section class="faq-section">
+                        <h2 id="frequently-asked-questions">Frequently Asked Questions</h2>
+                        <div class="faq-list">
+                            <div class="faq-item">
+                                <h3>Can I use session host update on an existing host pool?</h3>
+                                <p>Only if you created the pool with a session host configuration. You can't add one to a standard host pool afterward, so you would create a new pool and move your users to it.</p>
+                            </div>
+                            <div class="faq-item">
+                                <h3>Does session host update work with personal host pools?</h3>
+                                <p>No. It supports pooled host pools with a session host configuration. Update personal desktops with Intune, Configuration Manager, or another patching tool.</p>
+                            </div>
+                            <div class="faq-item">
+                                <h3>Will users lose their data during an update?</h3>
+                                <p>Profiles stored in FSLogix containers stay on the file share and attach to the new host. Files saved on the session host's own disk are lost, because the service deletes the original VM.</p>
+                            </div>
+                            <div class="faq-item">
+                                <h3>How long does a session host update take?</h3>
+                                <p>Microsoft estimates about 20 minutes per session host. Hosts in the same batch update together, so ten hosts with a batch size of three take roughly 80 minutes plus the sign-out delay for each round.</p>
+                            </div>
+                            <div class="faq-item">
+                                <h3>Can I roll back a session host update?</h3>
+                                <p>The service rolls back a single host that fails during the update. To reverse a completed update, schedule a new one that uses the previous image version.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <p class="post-sources"><strong>Sources:</strong> <a href="https://learn.microsoft.com/en-us/azure/virtual-desktop/session-host-update" target="_blank" rel="noopener">Session host update</a>, <a href="https://learn.microsoft.com/en-us/azure/virtual-desktop/session-host-update-configure" target="_blank" rel="noopener">Update session hosts</a>, <a href="https://learn.microsoft.com/en-us/azure/virtual-desktop/host-pool-management-approaches" target="_blank" rel="noopener">Host pool management approaches</a>, <a href="https://learn.microsoft.com/en-us/troubleshoot/azure/virtual-desktop/troubleshoot-session-host-configuration-update" target="_blank" rel="noopener">Troubleshoot session host update</a>, <a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-140" target="_blank" rel="noopener">AZ-140 study guide</a></p>
+
+                    <aside class="product-cta" aria-label="Study guide">
+                        <img src="../images/az-140-exam-kit.jpg" alt="AZ-140 Exam Kit cover" width="1400" height="1400" loading="lazy">
+                        <div class="product-cta-body">
+                            <p class="product-cta-eyebrow">Studying for AZ-140?</p>
+                            <h3 class="product-cta-title">AZ-140 Exam Kit</h3>
+                            <p>The full Azure Virtual Desktop skills outline compressed into 63 pages, plus a 55-question practice exam with an explanation for every answer.</p>
+                            <a class="btn btn-primary" href="https://buymeacoffee.com/mattyhip/e/589877" target="_blank" rel="noopener" data-product="az-140">Get the AZ-140 Exam Kit, $8.99</a>
+                            <p class="product-cta-note">Written by the author of this guide. Free practice tests stay free.</p>
+                        </div>
+                    </aside>
+                </div>
+
+                <footer class="post-footer">
+                    <div class="post-tags">
+                        <span class="tag">#azure</span>
+                        <span class="tag">#avd</span>
+                        <span class="tag">#az-140</span>
+                        <span class="tag">#session-host</span>
+                        <span class="tag">#images</span>
+                    </div>
+                    <div class="author-bio">
+                        <h3>About the Author</h3>
+                        <p><a href="../about.html">Matthew Hippensteel</a> is a PMP-certified systems administrator who holds the Azure Virtual Desktop (AZ-140), Azure Administrator, Azure Network Engineer, Identity and Access Administrator, and Microsoft 365 Administrator Expert certifications, plus CompTIA Security+ and Cisco CCNA. He writes the labs and study guides he wished he had for each exam.</p>
+                    </div>
+                </footer>
+                <!-- auto:post-end:start --><div class="post-end"><p class="post-end-coffee">Found this useful? <a class="bmc-btn bmc-btn-inline" href="https://buymeacoffee.com/mattyhip" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2,21H20V19H2M20,18H8V6H20M20,3H8V5H20M16,10V8H18V10M16,14V12H18V14M16,18V16H18V18M7,9V7H15V9M7,13V11H15V13M7,17V15H15V17"/></svg><span>Buy me a coffee</span></a></p><section class="related-posts" aria-labelledby="related-h"><h2 id="related-h">Related</h2><ul><li><a href="../tutorials/az-140-entra-kerberos-fslogix-azure-files.html">AZ-140: Entra Kerberos for FSLogix on Azure Files (Registry Script Explained)</a> <span class="category">Microsoft</span> <time datetime="2026-10-21">2026-10-21</time></li><li><a href="../tutorials/az-140-fslogix-profile-containers-guide.html">FSLogix Profile Containers for Azure Virtual Desktop: Complete AZ-140 Guide</a> <span class="category">Microsoft</span> <time datetime="2026-10-21">2026-10-21</time></li><li><a href="../tutorials/az-140-rdp-shortpath-multipath-private-link-networking.html">RDP Shortpath, Multipath, Private Link, and Network Design for Azure Virtual Desktop</a> <span class="category">Microsoft</span> <time datetime="2026-10-21">2026-10-21</time></li></ul></section></div><!-- auto:post-end:end -->
+            </div>
+        </article>
+    </main>
+    <div id="footer-placeholder"><!-- partial:footer:start -->
+<footer class="site-footer">
+    <div class="container">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>SysOpsBits</h3>
+                <p>Azure, Microsoft 365, and PMP exam guides, hands-on labs, and honest tool comparisons for system administrators.</p>
+                <div class="social-links">
+                    <a href="https://www.linkedin.com/in/matthew-hippensteel-pmp-b4a7a8395" target="_blank" rel="noopener">LinkedIn</a>
+                </div>
+            </div>
+
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="../about.html">About</a></li>
+                    <li><a href="../contact.html">Contact</a></li>
+                    <li><a href="../store.html">Study Guides</a></li>
+                    <li><a href="../privacy-policy.html">Privacy Policy</a></li>
+                    <li><a href="../terms.html">Terms of Service</a></li>
+                    <li><a href="../affiliate-disclosure.html">Affiliate Disclosure</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-section">
+                <h3>Categories</h3>
+                <ul>
+                    <li><a href="../categories.html">All Categories</a></li>
+                    <li><a href="../microsoft.html">Microsoft</a></li>
+                    <li><a href="../guided-labs.html">Guided Labs</a></li>
+                    <li><a href="../comparisons.html">Comparisons</a></li>
+                    <li><a href="../project-management.html">Project Management</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-section support-section">
+                <h3>Free Practice Tests</h3>
+                <ul>
+                    <li><a href="../tutorials/az-140-practice-test.html">AZ-140 Practice Test</a></li>
+                    <li><a href="../tutorials/az-900-practice-test.html">AZ-900 Practice Test</a></li>
+                    <li><a href="../tutorials/az-104-practice-test.html">AZ-104 Practice Test</a></li>
+                    <li><a href="../project-management/pmp-practice-test.html">PMP Practice Test</a></li>
+                </ul>
+                <a href="https://buymeacoffee.com/mattyhip" target="_blank" rel="noopener" class="bmc-btn bmc-btn-footer">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M2,21H20V19H2M20,18H8V6H20M20,3H8V5H20M16,10V8H18V10M16,14V12H18V14M16,18V16H18V18M7,9V7H15V9M7,13V11H15V13M7,17V15H15V17"/>
+                    </svg>
+                    <span>Buy me a coffee</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2026 SysOpsBits. All rights reserved. As an Amazon Associate I earn from qualifying purchases.</p>
+            <p class="footer-legal">Microsoft, Azure, and related marks are trademarks of the Microsoft group of companies. PMP and PMBOK are registered marks of the Project Management Institute, Inc. SysOpsBits is independent and not affiliated with or endorsed by either.</p>
+        </div>
+    </div>
+</footer>
+<!-- partial:footer:end --></div>
+    <script src="../js/main.js" defer></script>
+    <script src="../js/partials.js" defer></script>
+    <script src="../js/motion.js" defer></script>
+    <script src="../js/article.js" defer></script>
+</body>
+</html>

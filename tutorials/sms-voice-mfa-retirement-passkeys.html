@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMS MFA Retirement: Move Entra ID Users to Passkeys | SysOpsBits</title>
+    <meta name="description" content="Microsoft retires SMS and voice MFA in Entra ID from February 1, 2027. Find affected users, turn on passkeys, and run a registration campaign first.">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <link rel="canonical" href="https://sysopsbits.com/tutorials/sms-voice-mfa-retirement-passkeys.html">
+    <meta name="author" content="Matthew Hippensteel">
+    <meta property="og:site_name" content="SysOpsBits">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Microsoft Is Retiring SMS and Voice MFA: How to Move Users to Passkeys">
+    <meta property="og:description" content="Microsoft retires SMS and voice MFA in Entra ID from February 1, 2027. Find affected users, turn on passkeys, and run a registration campaign first.">
+    <meta property="og:url" content="https://sysopsbits.com/tutorials/sms-voice-mfa-retirement-passkeys.html">
+    <meta property="og:image" content="https://sysopsbits.com/images/sms-voice-mfa-retirement-passkeys.jpg">
+    <meta property="og:locale" content="en_US">
+    <meta property="article:published_time" content="2026-12-15">
+    <meta property="article:modified_time" content="2026-12-15">
+    <meta property="article:section" content="Microsoft">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Microsoft Is Retiring SMS and Voice MFA: How to Move Users to Passkeys">
+    <meta name="twitter:description" content="Microsoft retires SMS and voice MFA in Entra ID from February 1, 2027. Find affected users, turn on passkeys, and run a registration campaign first.">
+    <meta name="twitter:image" content="https://sysopsbits.com/images/sms-voice-mfa-retirement-passkeys.jpg">
+    <meta name="theme-color" content="#0a0a0f">
+    <link rel="icon" href="../favicon.ico" sizes="32x32">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/shortcodes.css">
+    <script>try{var t=localStorage.getItem('theme');if(t==='light'||(!t&&!matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('light-mode')}catch(e){}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BlogPosting", "headline": "Microsoft Is Retiring SMS and Voice MFA: How to Move Users to Passkeys", "name": "Microsoft Is Retiring SMS and Voice MFA: How to Move Users to Passkeys", "description": "Microsoft retires SMS and voice MFA in Entra ID from February 1, 2027. Find affected users, turn on passkeys, and run a registration campaign first.", "image": ["https://sysopsbits.com/images/sms-voice-mfa-retirement-passkeys.jpg"], "datePublished": "2026-12-15", "dateModified": "2026-12-15", "author": {"@type": "Person", "@id": "https://sysopsbits.com/about.html#matthew", "name": "Matthew Hippensteel", "url": "https://sysopsbits.com/about.html", "jobTitle": "Systems Administrator", "sameAs": ["https://www.linkedin.com/in/matthew-hippensteel-pmp-b4a7a8395"]}, "publisher": {"@type": "Organization", "name": "SysOpsBits", "url": "https://sysopsbits.com/", "logo": {"@type": "ImageObject", "url": "https://sysopsbits.com/images/icon-512.png", "width": 512, "height": 512}}, "mainEntityOfPage": "https://sysopsbits.com/tutorials/sms-voice-mfa-retirement-passkeys.html", "url": "https://sysopsbits.com/tutorials/sms-voice-mfa-retirement-passkeys.html", "articleSection": "Microsoft", "inLanguage": "en-US", "keywords": "entra-id, passkeys, mfa, identity, sc-300, sc-900"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://sysopsbits.com/"}, {"@type": "ListItem", "position": 2, "name": "Microsoft", "item": "https://sysopsbits.com/microsoft.html"}, {"@type": "ListItem", "position": 3, "name": "Microsoft Is Retiring SMS and Voice MFA: How to Move Users to Passkeys", "item": "https://sysopsbits.com/tutorials/sms-voice-mfa-retirement-passkeys.html"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Microsoft removing SMS MFA for everyone?", "acceptedAnswer": {"@type": "Answer", "text": "Microsoft is retiring the SMS and voice codes it provides for Microsoft Entra ID. The rollout starts February 1, 2027 for most users and July 1, 2027 for Global Administrators and external users. Organizations that still need SMS can connect a paid telephony provider."}}, {"@type": "Question", "name": "Can I opt out of the SMS and voice retirement?", "acceptedAnswer": {"@type": "Answer", "text": "No. A temporary opt-out exists for the automatic passkey enablement that began in September 2026, but it doesn't exempt your tenant from the retirement itself."}}, {"@type": "Question", "name": "Will users be locked out on February 1, 2027?", "acceptedAnswer": {"@type": "Answer", "text": "Users whose only method is SMS or voice can't continue to their apps until they register a passkey. They can still use the phone code to prove their identity during that registration. Users with another working method, such as Microsoft Authenticator, sign in with it."}}, {"@type": "Question", "name": "Do passkeys need an Entra ID P1 or P2 license?", "acceptedAnswer": {"@type": "Answer", "text": "No. Passkeys are available in every Microsoft Entra ID edition, including Free. Conditional Access policies that require phishing-resistant sign-in do need Entra ID P1 or higher."}}, {"@type": "Question", "name": "Does the Microsoft Authenticator app still work after the retirement?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Push notifications and verification codes from Microsoft Authenticator aren't part of this retirement, and the app can also hold a device-bound passkey. Codes and push approvals aren't phishing-resistant, so treat passkeys as the long-term goal."}}]}]}</script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-B67YJF8565"></script>
+    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-B67YJF8565');</script>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3952146885815694" crossorigin="anonymous"></script>
+</head>
+<body data-page="tutorials">
+    <div id="header-placeholder"><!-- partial:header:start -->
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="site-header">
+    <div class="container">
+        <div class="header-content">
+            <div class="site-branding">
+                <a href="../index.html" class="site-title">SysOpsBits<span class="brand-cursor" aria-hidden="true">_</span></a>
+            </div>
+
+            <nav class="main-nav" aria-label="Main">
+                <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav-menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <ul class="nav-menu" id="nav-menu">
+                    <li><a href="../index.html" data-page="index">Home</a></li>
+                    <li><a href="../microsoft.html" data-page="microsoft">Microsoft</a></li>
+                    <li><a href="../project-management.html" data-page="project-management">Project Management</a></li>
+                    <li><a href="../simulation.html" data-page="simulation">Simulation</a></li>
+                    <li class="nav-dropdown">
+                        <button class="dropdown-toggle" type="button" aria-expanded="false" aria-controls="nav-categories">
+                            Categories
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                        </button>
+                        <ul class="dropdown-menu" id="nav-categories">
+                            <li><a href="../microsoft.html" data-page="microsoft">Microsoft</a></li>
+                            <li><a href="../guided-labs.html" data-page="guided-labs">Guided Labs</a></li>
+                            <li><a href="../comparisons.html" data-page="comparisons">Comparisons</a></li>
+                            <li><a href="../project-management.html" data-page="project-management">Project Management</a></li>
+                            <li><a href="../index.html#practice-tests">Free Practice Tests</a></li>
+                            <li><a href="../simulation.html">Help Desk Simulator</a></li>
+                            <li><a href="../categories.html" data-page="categories">All Categories</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="../about.html" data-page="about">About</a></li>
+                    <li><a href="../store.html" data-page="store" class="nav-store">Study Guides</a></li>
+                    <li class="support-link"><a href="https://buymeacoffee.com/mattyhip" target="_blank" rel="noopener" class="bmc-btn" title="Buy me a coffee">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M2,21H20V19H2M20,18H8V6H20M20,3H8V5H20M16,10V8H18V10M16,14V12H18V14M16,18V16H18V18M7,9V7H15V9M7,13V11H15V13M7,17V15H15V17"/>
+                        </svg>
+                        <span>Support</span>
+                    </a></li>
+                </ul>
+                <button class="theme-toggle" type="button" aria-label="Light mode" aria-pressed="false">
+                    <span class="theme-toggle-label" id="theme-label-dark" data-active="true">Dark</span>
+                    <span class="theme-toggle-track">
+                        <span class="theme-toggle-thumb"></span>
+                    </span>
+                    <span class="theme-toggle-label" id="theme-label-light" data-active="false">Light</span>
+                </button>
+            </nav>
+        </div>
+    </div>
+</header>
+<!-- partial:header:end --></div>
+    <main id="main-content">
+        <article class="post">
+            <div class="container">
+                <header class="post-header">
+                    <div class="post-meta">
+                        <a href="../microsoft.html" class="category">Microsoft</a>
+                        <time datetime="2026-12-15">2026-12-15</time>
+                    </div>
+                    <h1>Microsoft Is Retiring SMS and Voice MFA: How to Move Users to Passkeys</h1>
+                    <!-- auto:byline:start --><div class="post-byline">By <a href="../about.html" rel="author">Matthew Hippensteel</a>, PMP <span aria-hidden="true">&middot;</span> Systems Administrator</div><!-- auto:byline:end -->
+                    <p style="color:var(--text-secondary);max-width:700px;margin:0 auto;">Text message codes stop working for most Entra ID users from February 1, 2027. Find out who is affected, choose the right passkey type, and move everyone before the prompt blocks them.</p>
+                    <div class="post-featured-image">
+                        <img width="1200" height="630" src="../images/sms-voice-mfa-retirement-passkeys.jpg" alt="Moving Microsoft Entra ID users from SMS and voice MFA to passkeys" loading="eager" fetchpriority="high">
+                    </div>
+                </header>
+                <!-- auto:toc:start --><nav class="post-toc" aria-label="Table of contents"><details><summary>On this page</summary><ol><li><a href="#what-changes-on-february-1-2027">What changes on February 1, 2027</a></li><li><a href="#what-happens-if-you-do-nothing">What happens if you do nothing</a></li><li><a href="#step-1-find-the-users-who-still-depend-on-sms">Step 1: Find the users who still depend on SMS</a></li><li><a href="#step-2-choose-synced-or-device-bound-passkeys">Step 2: Choose synced or device-bound passkeys</a></li><li><a href="#step-3-turn-on-passkeys">Step 3: Turn on passkeys</a></li><li><a href="#step-4-run-a-registration-campaign">Step 4: Run a registration campaign</a></li><li><a href="#four-places-this-change-can-still-hurt-you">Four places this change can still hurt you</a></li><li><a href="#can-you-keep-sms">Can you keep SMS?</a></li><li><a href="#why-this-matters-for-sc-300-and-sc-900">Why this matters for SC-300 and SC-900</a></li><li><a href="#frequently-asked-questions">Frequently Asked Questions</a></li></ol></details></nav><!-- auto:toc:end -->
+
+                <div class="post-content">
+                    <div class="callout callout-info">
+                        <p><strong>Short answer:</strong> Microsoft starts retiring its own SMS and voice codes for Microsoft Entra ID on February 1, 2027. Global Administrators and external users follow on July 1, 2027. After the rollout reaches your tenant, a user whose only method is SMS or voice can't finish signing in until they register a passkey. You can't opt out of that. Find those users now, turn on passkeys, and run a registration campaign before February.</p>
+                    </div>
+
+                    <p>Picture the first Monday in February. A sales rep types a password, gets the usual text code, and enters it. Entra ID accepts the code, then refuses to open Outlook until the rep creates a passkey. Your help desk hears about passkeys for the first time from that rep.</p>
+
+                    <p>You have about seven weeks to avoid that call. This guide covers who is affected, which passkey type to allow, and the settings to change, all checked against Microsoft Learn in December 2026.</p>
+
+                    <h2 id="what-changes-on-february-1-2027">What changes on February 1, 2027</h2>
+                    <p>Microsoft split the retirement into stages. The first one has already begun in tenants with SMS or voice users, unless an admin opted out.</p>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th>Date</th><th>Who it affects</th><th>What happens</th></tr></thead>
+                            <tbody>
+                                <tr><td>September 1, 2026</td><td>Users enabled for SMS or voice</td><td>Microsoft began enabling them for passkeys and set the registration campaign to Microsoft managed. Users can snooze the prompt.</td></tr>
+                                <tr><td>February 1, 2027</td><td>Everyone except Global Administrators and external users. Internal guests are included.</td><td>Microsoft-provided SMS and voice stop working for normal sign-in</td></tr>
+                                <tr><td>July 1, 2027</td><td>Global Administrators and external users</td><td>The same retirement applies to them</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>February 1 starts a rollout, and Microsoft says it can't tell you which day it reaches your tenant. Plan for the first. The change covers the public cloud and GCC, while Azure AD B2C isn't affected.</p>
+
+                    <h2 id="what-happens-if-you-do-nothing">What happens if you do nothing</h2>
+                    <p>The outcome depends on what else each user has registered:</p>
+                    <ul>
+                        <li><strong>SMS or voice only:</strong> the user proves who they are with the phone code one more time, then sees a blocking passkey prompt. They can't skip it or pick another method.</li>
+                        <li><strong>Authenticator push or a verification code app:</strong> the user signs in with that method. Retirement doesn't force a passkey on them.</li>
+                        <li><strong>A passkey that lives on a different device:</strong> the user gets the blocking prompt too. Windows Hello for Business on a laptop doesn't help someone signing in on an iPhone.</li>
+                        <li><strong>A browser or app that can't handle passkeys:</strong> the text and call options appear greyed out. The user can still verify by phone at <code>https://aka.ms/mysignins</code> to register something else.</li>
+                    </ul>
+
+                    <h2 id="step-1-find-the-users-who-still-depend-on-sms">Step 1: Find the users who still depend on SMS</h2>
+                    <p>Microsoft publishes a PowerShell script for this job, the <a href="https://github.com/microsoft/entra-sms-voice-usage-analyzer" target="_blank" rel="noopener">Entra SMS and voice usage analyzer</a>. Run it as a Global Reader, Security Reader, or Authentication Policy Administrator. Any result above zero means the retirement affects you. The authentication methods activity report in the Entra admin center shows the registration side.</p>
+                    <p>Sort what you find into four groups:</p>
+                    <ol>
+                        <li>Users with SMS or voice and nothing else</li>
+                        <li>Users who sign in with a phone number instead of a password. The campaign doesn't prompt them, so you must move them yourself.</li>
+                        <li>Global Administrators and external users, who have until July</li>
+                        <li>Admins who are only <em>eligible</em> for Global Administrator through Privileged Identity Management</li>
+                    </ol>
+                    <p>That last group catches people out. Microsoft counts an eligible admin as a regular user until the role is active, so plan for February. Our <a href="entra-pim-eligible-vs-active-roles.html">guide to PIM eligible and active roles</a> explains the difference.</p>
+
+                    <h2 id="step-2-choose-synced-or-device-bound-passkeys">Step 2: Choose synced or device-bound passkeys</h2>
+                    <p>Both types resist phishing. They differ in where the private key lives, and that decides who should get which.</p>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th></th><th>Synced passkey</th><th>Device-bound passkey</th></tr></thead>
+                            <tbody>
+                                <tr><td>Where it lives</td><td>iCloud Keychain, Google Password Manager, or another provider</td><td>One device: Microsoft Authenticator, a FIDO2 security key, or Windows</td></tr>
+                                <tr><td>User replaces a phone</td><td>The passkey follows their cloud account</td><td>They register again</td></tr>
+                                <tr><td>Attestation (proof of the device model)</td><td>Not supported</td><td>Available</td></tr>
+                                <tr><td>Good fit</td><td>Sales, HR, and most staff</td><td>IT admins, executives, engineering</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>Passkeys work with every Entra ID edition, including Free, so you don't need to buy a license. Security keys are the one hardware cost, and you can limit those to the people in the right-hand column.</p>
+
+                    <h2 id="step-3-turn-on-passkeys">Step 3: Turn on passkeys</h2>
+                    <p>Sign in to the Microsoft Entra admin center as at least an Authentication Policy Administrator, then:</p>
+                    <ol>
+                        <li>Go to <strong>Entra ID &gt; Authentication methods &gt; Policies</strong> and select <strong>Passkey (FIDO2)</strong>.</li>
+                        <li>Opt in to passkey profiles if you see the banner. You can't go back afterward.</li>
+                        <li>Create one profile for general staff that allows synced and device-bound passkeys. Create a second for admins that allows device-bound only and enforces attestation. You get three profiles in total, including the default.</li>
+                        <li>Set <strong>Allow self-service set up</strong> to <strong>Yes</strong>. With this off, users can't register through Security info.</li>
+                        <li>Add your pilot group as a target and save.</li>
+                    </ol>
+                    <p>Test registration on every device type your pilot group carries. A profile that only allows a passkey on Windows leaves an iPhone user with nothing to register, and the retirement prompt won't override your profile.</p>
+
+                    <div class="callout callout-tip">
+                        <p><strong>Tip:</strong> Users must complete MFA within the previous five minutes to register a passkey. For new hires and people with a lost phone, issue a Temporary Access Pass. It counts as strong authentication and gets them to Security info without a text message.</p>
+                    </div>
+
+                    <h2 id="step-4-run-a-registration-campaign">Step 4: Run a registration campaign</h2>
+                    <p>The campaign asks users to create a passkey right after they sign in with MFA. Under the Microsoft managed setting, they can snooze it without limit. Take control of it instead:</p>
+                    <ol>
+                        <li>Go to <strong>Entra ID &gt; Authentication methods &gt; Registration campaign</strong> and select <strong>Edit</strong>.</li>
+                        <li>Change the state to <strong>Enabled</strong> and choose <strong>Passkey</strong> as the method.</li>
+                        <li>Set the snooze to one or two days and turn on limited snoozes. After three snoozes, users must register.</li>
+                        <li>Start with your pilot group. Widen it each week through January.</li>
+                    </ol>
+                    <p>Check your Conditional Access policies first. If one blocks the <strong>Register security information</strong> action outside your office, remote users never see the campaign. The <a href="azureConditionalAccess.html">Conditional Access step-by-step guide</a> shows how to test a policy in report-only mode.</p>
+
+                    <h2 id="four-places-this-change-can-still-hurt-you">Four places this change can still hurt you</h2>
+
+                    <h3>VPN and Remote Desktop Gateway through NPS</h3>
+                    <p>The NPS extension doesn't support passkeys, and it can't show the registration prompt. A user with a working passkey in the browser can still lose the VPN. Move these users to Microsoft Authenticator push notifications and test a real connection.</p>
+
+                    <h3>Self-service password reset</h3>
+                    <p>Password reset has its own clock. SMS and voice keep working there for 50 days after the sign-in change reaches your tenant, then stop counting as recovery methods. A passkey doesn't make someone eligible for password reset, so check that each user has enough other methods.</p>
+
+                    <h3>Custom authentication strengths</h3>
+                    <p>If a Conditional Access policy requires a custom strength that allows SMS but leaves out passkeys, a new passkey won't satisfy it. Add passkeys (FIDO2) to that strength before February.</p>
+
+                    <h3>Scripts that sign in as a user</h3>
+                    <p>A service account with a phone number on it has nobody to tap a passkey prompt. Move that job to a workload identity with our <a href="azure-mandatory-mfa-managed-identities.html">managed identity migration guide</a>.</p>
+
+                    <h2 id="can-you-keep-sms">Can you keep SMS?</h2>
+                    <p>Yes, if you pay for it. You can connect a telephony provider through the Microsoft Security Store and keep SMS or voice for the users who need it. Microsoft opened that configuration on October 30, 2026, with Soprano and Telesign as the first private-preview providers. Confirm availability and pricing for your region before you count on it.</p>
+                    <p>Keep this for a short list, such as frontline staff without a compatible device. Once everyone else has registered, remove them from the SMS and voice policies, then require a phishing-resistant authentication strength for your admins.</p>
+
+                    <h2 id="why-this-matters-for-sc-300-and-sc-900">Why this matters for SC-300 and SC-900</h2>
+                    <p>The SC-300 skills outline lists passkeys (FIDO2), Temporary Access Pass, and registration campaigns by name. Expect questions that ask you to pick a method for a group of users, or explain why a user can't register. If you're newer to identity, the <a href="sc-900-exam-overview.html">SC-900 exam overview</a> covers the authentication basics first.</p>
+
+                    <section class="faq-section">
+                        <h2 id="frequently-asked-questions">Frequently Asked Questions</h2>
+                        <div class="faq-list">
+                            <div class="faq-item">
+                                <h3>Is Microsoft removing SMS MFA for everyone?</h3>
+                                <p>Microsoft is retiring the SMS and voice codes it provides for Microsoft Entra ID. The rollout starts February 1, 2027 for most users and July 1, 2027 for Global Administrators and external users. Organizations that still need SMS can connect a paid telephony provider.</p>
+                            </div>
+                            <div class="faq-item">
+                                <h3>Can I opt out of the SMS and voice retirement?</h3>
+                                <p>No. A temporary opt-out exists for the automatic passkey enablement that began in September 2026, but it doesn't exempt your tenant from the retirement itself.</p>
+                            </div>
+                            <div class="faq-item">
+                                <h3>Will users be locked out on February 1, 2027?</h3>
+                                <p>Users whose only method is SMS or voice can't continue to their apps until they register a passkey. They can still use the phone code to prove their identity during that registration. Users with another working method, such as Microsoft Authenticator, sign in with it.</p>
+                            </div>
+                            <div class="faq-item">
+                                <h3>Do passkeys need an Entra ID P1 or P2 license?</h3>
+                                <p>No. Passkeys are available in every Microsoft Entra ID edition, including Free. Conditional Access policies that require phishing-resistant sign-in do need Entra ID P1 or higher.</p>
+                            </div>
+                            <div class="faq-item">
+                                <h3>Does the Microsoft Authenticator app still work after the retirement?</h3>
+                                <p>Yes. Push notifications and verification codes from Microsoft Authenticator aren't part of this retirement, and the app can also hold a device-bound passkey. Codes and push approvals aren't phishing-resistant, so treat passkeys as the long-term goal.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <p class="post-sources"><strong>Sources:</strong> <a href="https://learn.microsoft.com/en-us/entra/identity/authentication/concept-sms-voice-retirement" target="_blank" rel="noopener">Passkeys by default and SMS and voice retirement</a>, <a href="https://learn.microsoft.com/en-us/entra/identity/authentication/concept-sms-voice-retirement-experience" target="_blank" rel="noopener">What happens when SMS and voice retire</a>, <a href="https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-authentication-passkeys-fido2" target="_blank" rel="noopener">Enable passkeys (FIDO2)</a>, <a href="https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-mfa-registration-campaign" target="_blank" rel="noopener">Run a registration campaign</a>, <a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/sc-300" target="_blank" rel="noopener">SC-300 study guide</a></p>
+
+                    <aside class="product-cta" aria-label="Study guide">
+                        <img src="../images/az-900.png" alt="Microsoft exam study guides cover" width="1000" height="667" loading="lazy">
+                        <div class="product-cta-body">
+                            <p class="product-cta-eyebrow">New to Microsoft identity?</p>
+                            <h3 class="product-cta-title">Microsoft exam study guides</h3>
+                            <p>Start with the AZ-900 Exam Cracker for the fundamentals, then move to the AZ-104 Exam Cram for identity, access, and labs. Each guide includes a full practice exam with explanations.</p>
+                            <a class="btn btn-primary" href="../store.html" data-product="microsoft">Browse the study guides</a>
+                            <p class="product-cta-note">Written by the author of this guide. Free practice tests stay free.</p>
+                        </div>
+                    </aside>
+                </div>
+
+                <footer class="post-footer">
+                    <div class="post-tags">
+                        <span class="tag">#entra-id</span>
+                        <span class="tag">#passkeys</span>
+                        <span class="tag">#mfa</span>
+                        <span class="tag">#identity</span>
+                        <span class="tag">#sc-300</span>
+                        <span class="tag">#sc-900</span>
+                    </div>
+                    <div class="author-bio">
+                        <h3>About the Author</h3>
+                        <p><a href="../about.html">Matthew Hippensteel</a> is a PMP-certified systems administrator who holds the Azure Virtual Desktop (AZ-140), Azure Administrator, Azure Network Engineer, Identity and Access Administrator, and Microsoft 365 Administrator Expert certifications, plus CompTIA Security+ and Cisco CCNA. He writes the labs and study guides he wished he had for each exam.</p>
+                    </div>
+                </footer>
+                <!-- auto:post-end:start --><div class="post-end"><p class="post-end-coffee">Found this useful? <a class="bmc-btn bmc-btn-inline" href="https://buymeacoffee.com/mattyhip" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2,21H20V19H2M20,18H8V6H20M20,3H8V5H20M16,10V8H18V10M16,14V12H18V14M16,18V16H18V18M7,9V7H15V9M7,13V11H15V13M7,17V15H15V17"/></svg><span>Buy me a coffee</span></a></p><section class="related-posts" aria-labelledby="related-h"><h2 id="related-h">Related</h2><ul><li><a href="../tutorials/entra-pim-eligible-vs-active-roles.html">Entra PIM Explained: Eligible vs Active Roles and How to Set It Up</a> <span class="category">Microsoft</span> <time datetime="2026-12-15">2026-12-15</time></li><li><a href="../tutorials/azure-mandatory-mfa-managed-identities.html">Azure MFA Broke Your Scripts? Fix Them With Managed Identities</a> <span class="category">Microsoft</span> <time datetime="2026-10-30">2026-10-30</time></li><li><a href="../tutorials/azureConditionalAccess.html">Step-by-Step Guide: Implement Azure AD Conditional Access for Zero Trust Security</a> <span class="category">Microsoft</span> <time datetime="2026-05-06">2026-05-06</time></li></ul></section></div><!-- auto:post-end:end -->
+            </div>
+        </article>
+    </main>
+    <div id="footer-placeholder"><!-- partial:footer:start -->
+<footer class="site-footer">
+    <div class="container">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>SysOpsBits</h3>
+                <p>Azure, Microsoft 365, and PMP exam guides, hands-on labs, and honest tool comparisons for system administrators.</p>
+                <div class="social-links">
+                    <a href="https://www.linkedin.com/in/matthew-hippensteel-pmp-b4a7a8395" target="_blank" rel="noopener">LinkedIn</a>
+                </div>
+            </div>
+
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="../about.html">About</a></li>
+                    <li><a href="../contact.html">Contact</a></li>
+                    <li><a href="../store.html">Study Guides</a></li>
+                    <li><a href="../privacy-policy.html">Privacy Policy</a></li>
+                    <li><a href="../terms.html">Terms of Service</a></li>
+                    <li><a href="../affiliate-disclosure.html">Affiliate Disclosure</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-section">
+                <h3>Categories</h3>
+                <ul>
+                    <li><a href="../categories.html">All Categories</a></li>
+                    <li><a href="../microsoft.html">Microsoft</a></li>
+                    <li><a href="../guided-labs.html">Guided Labs</a></li>
+                    <li><a href="../comparisons.html">Comparisons</a></li>
+                    <li><a href="../project-management.html">Project Management</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-section support-section">
+                <h3>Free Practice Tests</h3>
+                <ul>
+                    <li><a href="../tutorials/az-140-practice-test.html">AZ-140 Practice Test</a></li>
+                    <li><a href="../tutorials/az-900-practice-test.html">AZ-900 Practice Test</a></li>
+                    <li><a href="../tutorials/az-104-practice-test.html">AZ-104 Practice Test</a></li>
+                    <li><a href="../project-management/pmp-practice-test.html">PMP Practice Test</a></li>
+                </ul>
+                <a href="https://buymeacoffee.com/mattyhip" target="_blank" rel="noopener" class="bmc-btn bmc-btn-footer">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M2,21H20V19H2M20,18H8V6H20M20,3H8V5H20M16,10V8H18V10M16,14V12H18V14M16,18V16H18V18M7,9V7H15V9M7,13V11H15V13M7,17V15H15V17"/>
+                    </svg>
+                    <span>Buy me a coffee</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2026 SysOpsBits. All rights reserved. As an Amazon Associate I earn from qualifying purchases.</p>
+            <p class="footer-legal">Microsoft, Azure, and related marks are trademarks of the Microsoft group of companies. PMP and PMBOK are registered marks of the Project Management Institute, Inc. SysOpsBits is independent and not affiliated with or endorsed by either.</p>
+        </div>
+    </div>
+</footer>
+<!-- partial:footer:end --></div>
+    <script src="../js/main.js" defer></script>
+    <script src="../js/partials.js" defer></script>
+    <script src="../js/motion.js" defer></script>
+    <script src="../js/article.js" defer></script>
+</body>
+</html>

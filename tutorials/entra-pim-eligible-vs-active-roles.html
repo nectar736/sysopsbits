@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entra PIM Explained: Eligible vs Active Roles and Setup | SysOpsBits</title>
+    <meta name="description" content="Learn how eligible and active roles differ in Microsoft Entra PIM, who needs a license, how to set it up step by step, and how to avoid a tenant lockout.">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <link rel="canonical" href="https://sysopsbits.com/tutorials/entra-pim-eligible-vs-active-roles.html">
+    <meta name="author" content="Matthew Hippensteel">
+    <meta property="og:site_name" content="SysOpsBits">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Entra PIM Explained: Eligible vs Active Roles and How to Set It Up">
+    <meta property="og:description" content="Learn how eligible and active roles differ in Microsoft Entra PIM, who needs a license, how to set it up step by step, and how to avoid a tenant lockout.">
+    <meta property="og:url" content="https://sysopsbits.com/tutorials/entra-pim-eligible-vs-active-roles.html">
+    <meta property="og:image" content="https://sysopsbits.com/images/entra-pim-eligible-vs-active.jpg">
+    <meta property="og:locale" content="en_US">
+    <meta property="article:published_time" content="2026-12-15">
+    <meta property="article:modified_time" content="2026-12-15">
+    <meta property="article:section" content="Microsoft">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Entra PIM Explained: Eligible vs Active Roles and How to Set It Up">
+    <meta name="twitter:description" content="Learn how eligible and active roles differ in Microsoft Entra PIM, who needs a license, how to set it up step by step, and how to avoid a tenant lockout.">
+    <meta name="twitter:image" content="https://sysopsbits.com/images/entra-pim-eligible-vs-active.jpg">
+    <meta name="theme-color" content="#0a0a0f">
+    <link rel="icon" href="../favicon.ico" sizes="32x32">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/shortcodes.css">
+    <script>try{var t=localStorage.getItem('theme');if(t==='light'||(!t&&!matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('light-mode')}catch(e){}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BlogPosting", "headline": "Entra PIM Explained: Eligible vs Active Roles and How to Set It Up", "name": "Entra PIM Explained: Eligible vs Active Roles and How to Set It Up", "description": "Learn how eligible and active roles differ in Microsoft Entra PIM, who needs a license, how to set it up step by step, and how to avoid a tenant lockout.", "image": ["https://sysopsbits.com/images/entra-pim-eligible-vs-active.jpg"], "datePublished": "2026-12-15", "dateModified": "2026-12-15", "author": {"@type": "Person", "@id": "https://sysopsbits.com/about.html#matthew", "name": "Matthew Hippensteel", "url": "https://sysopsbits.com/about.html", "jobTitle": "Systems Administrator", "sameAs": ["https://www.linkedin.com/in/matthew-hippensteel-pmp-b4a7a8395"]}, "publisher": {"@type": "Organization", "name": "SysOpsBits", "url": "https://sysopsbits.com/", "logo": {"@type": "ImageObject", "url": "https://sysopsbits.com/images/icon-512.png", "width": 512, "height": 512}}, "mainEntityOfPage": "https://sysopsbits.com/tutorials/entra-pim-eligible-vs-active-roles.html", "url": "https://sysopsbits.com/tutorials/entra-pim-eligible-vs-active-roles.html", "articleSection": "Microsoft", "inLanguage": "en-US", "keywords": "entra-id, pim, identity, rbac, sc-300, az-104"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://sysopsbits.com/"}, {"@type": "ListItem", "position": 2, "name": "Microsoft", "item": "https://sysopsbits.com/microsoft.html"}, {"@type": "ListItem", "position": 3, "name": "Entra PIM Explained: Eligible vs Active Roles and How to Set It Up", "item": "https://sysopsbits.com/tutorials/entra-pim-eligible-vs-active-roles.html"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the difference between eligible and active in PIM?", "acceptedAnswer": {"@type": "Answer", "text": "An active assignment gives the user the role's permissions all the time. An eligible assignment gives no permissions until the user activates it, and the activation expires after the number of hours you set."}}, {"@type": "Question", "name": "Does PIM require Entra ID P2?", "acceptedAnswer": {"@type": "Answer", "text": "PIM requires Microsoft Entra ID P2 or Microsoft Entra ID Governance. Entra ID P2 is included in Microsoft 365 E5. Users with eligible or time-bound assignments, approvers, and people in access reviews all need to be covered."}}, {"@type": "Question", "name": "How long can a PIM role stay active?", "acceptedAnswer": {"@type": "Answer", "text": "You choose a maximum of 1 to 24 hours for each role. The user can request a shorter time when they activate, and the role switches off on its own at the end."}}, {"@type": "Question", "name": "Should Global Administrators be eligible or active?", "acceptedAnswer": {"@type": "Answer", "text": "Make day-to-day admins eligible. Keep two emergency access accounts as permanent active Global Administrators so you can always get back in. Microsoft advises having no other permanently active assignments."}}, {"@type": "Question", "name": "What happens to PIM roles when the license expires?", "acceptedAnswer": {"@type": "Answer", "text": "Microsoft removes eligible assignments, and users can no longer activate roles. Permanent active assignments stay in place, and time-bound active assignments become permanent."}}]}]}</script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-B67YJF8565"></script>
+    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-B67YJF8565');</script>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3952146885815694" crossorigin="anonymous"></script>
+</head>
+<body data-page="tutorials">
+    <div id="header-placeholder"><!-- partial:header:start -->
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="site-header">
+    <div class="container">
+        <div class="header-content">
+            <div class="site-branding">
+                <a href="../index.html" class="site-title">SysOpsBits<span class="brand-cursor" aria-hidden="true">_</span></a>
+            </div>
+
+            <nav class="main-nav" aria-label="Main">
+                <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav-menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <ul class="nav-menu" id="nav-menu">
+                    <li><a href="../index.html" data-page="index">Home</a></li>
+                    <li><a href="../microsoft.html" data-page="microsoft">Microsoft</a></li>
+                    <li><a href="../project-management.html" data-page="project-management">Project Management</a></li>
+                    <li><a href="../simulation.html" data-page="simulation">Simulation</a></li>
+                    <li class="nav-dropdown">
+                        <button class="dropdown-toggle" type="button" aria-expanded="false" aria-controls="nav-categories">
+                            Categories
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                        </button>
+                        <ul class="dropdown-menu" id="nav-categories">
+                            <li><a href="../microsoft.html" data-page="microsoft">Microsoft</a></li>
+                            <li><a href="../guided-labs.html" data-page="guided-labs">Guided Labs</a></li>
+                            <li><a href="../comparisons.html" data-page="comparisons">Comparisons</a></li>
+                            <li><a href="../project-management.html" data-page="project-management">Project Management</a></li>
+                            <li><a href="../index.html#practice-tests">Free Practice Tests</a></li>
+                            <li><a href="../simulation.html">Help Desk Simulator</a></li>
+                            <li><a href="../categories.html" data-page="categories">All Categories</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="../about.html" data-page="about">About</a></li>
+                    <li><a href="../store.html" data-page="store" class="nav-store">Study Guides</a></li>
+                    <li class="support-link"><a href="https://buymeacoffee.com/mattyhip" target="_blank" rel="noopener" class="bmc-btn" title="Buy me a coffee">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M2,21H20V19H2M20,18H8V6H20M20,3H8V5H20M16,10V8H18V10M16,14V12H18V14M16,18V16H18V18M7,9V7H15V9M7,13V11H15V13M7,17V15H15V17"/>
+                        </svg>
+                        <span>Support</span>
+                    </a></li>
+                </ul>
+                <button class="theme-toggle" type="button" aria-label="Light mode" aria-pressed="false">
+                    <span class="theme-toggle-label" id="theme-label-dark" data-active="true">Dark</span>
+                    <span class="theme-toggle-track">
+                        <span class="theme-toggle-thumb"></span>
+                    </span>
+                    <span class="theme-toggle-label" id="theme-label-light" data-active="false">Light</span>
+                </button>
+            </nav>
+        </div>
+    </div>
+</header>
+<!-- partial:header:end --></div>
+    <main id="main-content">
+        <article class="post">
+            <div class="container">
+                <header class="post-header">
+                    <div class="post-meta">
+                        <a href="../microsoft.html" class="category">Microsoft</a>
+                        <time datetime="2026-12-15">2026-12-15</time>
+                    </div>
+                    <h1>Entra PIM Explained: Eligible vs Active Roles and How to Set It Up</h1>
+                    <!-- auto:byline:start --><div class="post-byline">By <a href="../about.html" rel="author">Matthew Hippensteel</a>, PMP <span aria-hidden="true">&middot;</span> Systems Administrator</div><!-- auto:byline:end -->
+                    <p style="color:var(--text-secondary);max-width:700px;margin:0 auto;">Privileged Identity Management turns admin rights on when someone needs them and off again after a few hours. Learn how it works, set it up in four steps, and avoid the lockout trap.</p>
+                    <div class="post-featured-image">
+                        <img width="1200" height="630" src="../images/entra-pim-eligible-vs-active.jpg" alt="Eligible and active role assignments in Microsoft Entra Privileged Identity Management" loading="eager" fetchpriority="high">
+                    </div>
+                </header>
+                <!-- auto:toc:start --><nav class="post-toc" aria-label="Table of contents"><details><summary>On this page</summary><ol><li><a href="#eligible-vs-active-what-s-the-difference">Eligible vs active: what's the difference?</a></li><li><a href="#the-three-things-pim-manages">The three things PIM manages</a></li><li><a href="#who-needs-a-license">Who needs a license?</a></li><li><a href="#set-up-pim-for-microsoft-entra-roles">Set up PIM for Microsoft Entra roles</a></li><li><a href="#what-activation-looks-like-for-your-admins">What activation looks like for your admins</a></li><li><a href="#five-traps-to-avoid">Five traps to avoid</a></li><li><a href="#keep-it-clean-after-launch">Keep it clean after launch</a></li><li><a href="#why-this-matters-for-sc-300-and-az-104">Why this matters for SC-300 and AZ-104</a></li><li><a href="#frequently-asked-questions">Frequently Asked Questions</a></li></ol></details></nav><!-- auto:toc:end -->
+
+                <div class="post-content">
+                    <div class="callout callout-info">
+                        <p><strong>Short answer:</strong> An active role works all the time. An eligible role does nothing until you activate it, and it switches off again after a set number of hours. Privileged Identity Management (PIM) handles that activation for Microsoft Entra roles, Azure roles, and group membership. You need Microsoft Entra ID P2 or Microsoft Entra ID Governance. Before you make your admins eligible, set up two emergency accounts with permanent active Global Administrator, or you can lock yourself out of the tenant.</p>
+                    </div>
+
+                    <p>Open the Global Administrator role in your tenant and count the names. You will probably find a consultant from an old project, or a colleague who needed the role once for a license change. Each of those accounts holds full control at 3 a.m. on a Sunday, and so does anyone who phishes it.</p>
+
+                    <p>PIM lets you keep those people as admins without leaving the role switched on. This guide explains the two assignment types, walks through the setup, and covers the traps that lock people out.</p>
+
+                    <h2 id="eligible-vs-active-what-s-the-difference">Eligible vs active: what's the difference?</h2>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th></th><th>Eligible</th><th>Active</th></tr></thead>
+                            <tbody>
+                                <tr><td>Permissions right now</td><td>None, until the user activates</td><td>All of the role's permissions</td></tr>
+                                <tr><td>What the user does</td><td>Activates, and may need MFA, a reason, or approval</td><td>Nothing</td></tr>
+                                <tr><td>How long access lasts</td><td>1 to 24 hours per activation, set by you</td><td>Until the assignment ends or someone removes it</td></tr>
+                                <tr><td>Best for</td><td>People who do admin work some of the time</td><td>Emergency access accounts and service principals</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>Each type can also be permanent or time-bound, which gives you four combinations. "Permanent eligible" confuses people. It means the user can activate the role at any time with no end date. They still hold no permissions between activations.</p>
+                    <p>You can't make a service principal eligible, because it has no way to activate. Give it a time-limited active assignment, or use a managed identity with a narrow role.</p>
+
+                    <h2 id="the-three-things-pim-manages">The three things PIM manages</h2>
+                    <p>PIM covers three separate systems, and each one has its own settings and its own administrators.</p>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th></th><th>Microsoft Entra roles</th><th>Azure roles</th><th>Groups</th></tr></thead>
+                            <tbody>
+                                <tr><td>Example</td><td>Global Administrator, User Administrator</td><td>Owner, Contributor on a subscription</td><td>Member or owner of a security group</td></tr>
+                                <tr><td>Who configures it</td><td>Privileged Role Administrator</td><td>Owner or User Access Administrator</td><td>Group owner, or an admin with rights over that group</td></tr>
+                                <tr><td>Settings apply per</td><td>Role</td><td>Role and resource</td><td>Group, for members and owners</td></tr>
+                                <tr><td>Default approvers if you pick none</td><td>Active Privileged Role Administrators and Global Administrators</td><td>None</td><td>None</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>A Global Administrator doesn't get Azure subscription access by default, and an Owner can't change Entra roles. If that split is new to you, read <a href="azure-rbac-vs-entra-id-roles.html">Azure RBAC vs Entra ID roles</a> before you continue.</p>
+                    <p>Azure role settings don't inherit. If you require approval for Owner on the subscription, Owner on a resource group inside it keeps its own settings. Check both levels.</p>
+
+                    <h2 id="who-needs-a-license">Who needs a license?</h2>
+                    <p>Microsoft asks for Entra ID P2 or Entra ID Governance coverage for these people:</p>
+                    <ul>
+                        <li>Users with an eligible or time-bound assignment</li>
+                        <li>Users who approve or reject activation requests</li>
+                        <li>Users who take part in access reviews, as the reviewer or the person under review</li>
+                    </ul>
+                    <p>Entra ID P2 comes with Microsoft 365 E5. Watch your trial dates, too. If the license lapses, Microsoft removes every eligible assignment, and time-bound active assignments turn permanent. A forgotten renewal can undo your whole setup.</p>
+
+                    <h2 id="set-up-pim-for-microsoft-entra-roles">Set up PIM for Microsoft Entra roles</h2>
+
+                    <h3>1. Create two emergency access accounts first</h3>
+                    <p>Create at least two cloud-only accounts on your <code>.onmicrosoft.com</code> domain. Assign both the Global Administrator role as <strong>permanent active</strong>. Protect them with a FIDO2 security key or a certificate, exclude them from Conditional Access policies that could block them, and alert on any sign-in. Microsoft recommends testing them every 90 days.</p>
+
+                    <h3>2. Set the rules for each role</h3>
+                    <p>Sign in to the Microsoft Entra admin center as at least a Privileged Role Administrator. Go to <strong>ID Governance &gt; Privileged Identity Management &gt; Microsoft Entra roles &gt; Roles</strong>, select a role, then <strong>Role settings &gt; Edit</strong>. Microsoft's deployment guide suggests a starting point close to this:</p>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th>Role</th><th>Duration</th><th>MFA</th><th>Approval</th></tr></thead>
+                            <tbody>
+                                <tr><td>Global Administrator</td><td>1 hour</td><td>Yes</td><td>Yes, by another Global Administrator</td></tr>
+                                <tr><td>Exchange Administrator</td><td>2 hours</td><td>Yes</td><td>No</td></tr>
+                                <tr><td>Helpdesk Administrator</td><td>8 hours</td><td>No</td><td>No</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>Consider turning MFA on for Helpdesk Administrator as well, since that role can reset passwords. For approvals, name at least two people. Approvers don't need an admin role of their own.</p>
+
+                    <h3>3. Give people eligible assignments</h3>
+                    <p>On the <strong>Roles</strong> page, select <strong>Add assignments</strong>, choose the role and the user, and pick <strong>Eligible</strong> as the assignment type. Set an end date for contractors. Start with one pilot admin and have them activate the role before you go further.</p>
+
+                    <h3>4. Remove the old active assignments</h3>
+                    <p>An eligible assignment changes nothing while the same person still holds the role as active. Open <strong>Assignments &gt; Active assignments</strong> and work through the list. Microsoft is rolling out a preview option there that converts selected assignments to eligible. If something breaks, you can switch a user back to active from the same area.</p>
+
+                    <h2 id="what-activation-looks-like-for-your-admins">What activation looks like for your admins</h2>
+                    <p>The user opens <strong>Privileged Identity Management &gt; My roles</strong>, selects <strong>Activate</strong>, sets a duration, and types a reason. PIM adds the active assignment within seconds once any approval comes through. For Azure roles, the same option appears on the <strong>Access control (IAM)</strong> page of a subscription or resource group, and the user can narrow the scope there. An eligible Contributor on a subscription can activate it for a single resource group.</p>
+                    <p>Tell your admins to sign out and back in if a portal still says access denied. Some apps cache the old permissions.</p>
+
+                    <h2 id="five-traps-to-avoid">Five traps to avoid</h2>
+
+                    <h3>The approval lockout</h3>
+                    <p>You lose the tenant when three things are true together: every Global Administrator and Privileged Role Administrator is eligible with none active, activation needs approval, and you named no approvers. Nobody can approve the first request. The emergency accounts from step 1 prevent this, along with named approvers.</p>
+
+                    <h3>MFA that never prompts</h3>
+                    <p>The <strong>require MFA</strong> setting accepts MFA the user already did in that session. An attacker with a stolen session may see no prompt. To force a fresh one, use a Conditional Access authentication context with sign-in frequency set to <strong>Every time</strong>. Our <a href="azureConditionalAccess.html">Conditional Access guide</a> covers the policy side.</p>
+
+                    <h3>Slow access through groups</h3>
+                    <p>If you make users eligible for a group that holds an Exchange, SharePoint, or Purview role, the permissions can take a long time to arrive. For those roles, keep users active in the group and make the group eligible for the role.</p>
+
+                    <h3>A group that too many admins can manage</h3>
+                    <p>User Administrators can change the membership of a normal security group. If that group grants a powerful Azure role, they can add themselves. Create the group as <strong>role-assignable</strong> so that only its owners, Privileged Role Administrators, and Global Administrators can manage it.</p>
+
+                    <h3>Eligible admins and the SMS retirement</h3>
+                    <p>Microsoft stops sending SMS and voice codes to regular users from February 1, 2027, and to Global Administrators from July 1. An eligible Global Administrator counts as a regular user until the role is active. Register their passkeys first, using our <a href="sms-voice-mfa-retirement-passkeys.html">SMS to passkey migration guide</a>.</p>
+
+                    <h2 id="keep-it-clean-after-launch">Keep it clean after launch</h2>
+                    <p>Schedule an access review for your privileged roles each quarter, and remove anyone who no longer needs the role. PIM shows 30 days of audit history for role activity, so export it or send your Entra logs to a Log Analytics workspace if your auditors want more. The <a href="azure-monitor-log-analytics-practical-guide.html">Azure Monitor and Log Analytics guide</a> covers that setup.</p>
+
+                    <h2 id="why-this-matters-for-sc-300-and-az-104">Why this matters for SC-300 and AZ-104</h2>
+                    <p>SC-300 tests PIM in depth: Entra roles, Azure resources, groups, the approval process, audit history, and emergency access accounts. AZ-104 stays closer to role assignments and scope. A common exam pattern gives you a user who needs a role for a few hours a month and asks for the assignment with the least standing access. Choose eligible. You can practice the scope half with the <a href="az-104-practice-test.html">free AZ-104 practice test</a>.</p>
+
+                    <section class="faq-section">
+                        <h2 id="frequently-asked-questions">Frequently Asked Questions</h2>
+                        <div class="faq-list">
+                            <div class="faq-item">
+                                <h3>What is the difference between eligible and active in PIM?</h3>
+                                <p>An active assignment gives the user the role's permissions all the time. An eligible assignment gives no permissions until the user activates it, and the activation expires after the number of hours you set.</p>
+                            </div>
+                            <div class="faq-item">
+                                <h3>Does PIM require Entra ID P2?</h3>
+                                <p>PIM requires Microsoft Entra ID P2 or Microsoft Entra ID Governance. Entra ID P2 is included in Microsoft 365 E5. Users with eligible or time-bound assignments, approvers, and people in access reviews all need to be covered.</p>
+                            </div>
+                            <div class="faq-item">
+                                <h3>How long can a PIM role stay active?</h3>
+                                <p>You choose a maximum of 1 to 24 hours for each role. The user can request a shorter time when they activate, and the role switches off on its own at the end.</p>
+                            </div>
+                            <div class="faq-item">
+                                <h3>Should Global Administrators be eligible or active?</h3>
+                                <p>Make day-to-day admins eligible. Keep two emergency access accounts as permanent active Global Administrators so you can always get back in. Microsoft advises having no other permanently active assignments.</p>
+                            </div>
+                            <div class="faq-item">
+                                <h3>What happens to PIM roles when the license expires?</h3>
+                                <p>Microsoft removes eligible assignments, and users can no longer activate roles. Permanent active assignments stay in place, and time-bound active assignments become permanent.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <p class="post-sources"><strong>Sources:</strong> <a href="https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-configure" target="_blank" rel="noopener">What is Privileged Identity Management</a>, <a href="https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-deployment-plan" target="_blank" rel="noopener">Plan a PIM deployment</a>, <a href="https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-how-to-change-default-settings" target="_blank" rel="noopener">Configure Entra role settings</a>, <a href="https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/concept-pim-for-groups" target="_blank" rel="noopener">PIM for Groups</a>, <a href="https://learn.microsoft.com/en-us/entra/id-governance/licensing-fundamentals" target="_blank" rel="noopener">Entra ID Governance licensing</a>, <a href="https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access" target="_blank" rel="noopener">Emergency access accounts</a></p>
+
+                    <aside class="product-cta" aria-label="Study guide">
+                        <img src="../images/az-104.jpg" alt="AZ-104 Exam Cram cover" width="1168" height="784" loading="lazy">
+                        <div class="product-cta-body">
+                            <p class="product-cta-eyebrow">Studying for AZ-104?</p>
+                            <h3 class="product-cta-title">AZ-104 Exam Cram</h3>
+                            <p>High-impact notes and labs for every AZ-104 skill area, including identity and role-based access, plus an 80-question practice exam with explanations.</p>
+                            <a class="btn btn-primary" href="https://buymeacoffee.com/mattyhip/e/537655" target="_blank" rel="noopener" data-product="az-104">Get the AZ-104 Exam Cram, $8.99</a>
+                            <p class="product-cta-note">Written by the author of this guide. Free practice tests stay free.</p>
+                        </div>
+                    </aside>
+                </div>
+
+                <footer class="post-footer">
+                    <div class="post-tags">
+                        <span class="tag">#entra-id</span>
+                        <span class="tag">#pim</span>
+                        <span class="tag">#identity</span>
+                        <span class="tag">#rbac</span>
+                        <span class="tag">#sc-300</span>
+                        <span class="tag">#az-104</span>
+                    </div>
+                    <div class="author-bio">
+                        <h3>About the Author</h3>
+                        <p><a href="../about.html">Matthew Hippensteel</a> is a PMP-certified systems administrator who holds the Azure Virtual Desktop (AZ-140), Azure Administrator, Azure Network Engineer, Identity and Access Administrator, and Microsoft 365 Administrator Expert certifications, plus CompTIA Security+ and Cisco CCNA. He writes the labs and study guides he wished he had for each exam.</p>
+                    </div>
+                </footer>
+                <!-- auto:post-end:start --><div class="post-end"><p class="post-end-coffee">Found this useful? <a class="bmc-btn bmc-btn-inline" href="https://buymeacoffee.com/mattyhip" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2,21H20V19H2M20,18H8V6H20M20,3H8V5H20M16,10V8H18V10M16,14V12H18V14M16,18V16H18V18M7,9V7H15V9M7,13V11H15V13M7,17V15H15V17"/></svg><span>Buy me a coffee</span></a></p><section class="related-posts" aria-labelledby="related-h"><h2 id="related-h">Related</h2><ul><li><a href="../tutorials/sms-voice-mfa-retirement-passkeys.html">Microsoft Is Retiring SMS and Voice MFA: How to Move Users to Passkeys</a> <span class="category">Microsoft</span> <time datetime="2026-12-15">2026-12-15</time></li><li><a href="../tutorials/azure-mandatory-mfa-managed-identities.html">Azure MFA Broke Your Scripts? Fix Them With Managed Identities</a> <span class="category">Microsoft</span> <time datetime="2026-10-30">2026-10-30</time></li><li><a href="../tutorials/azure-rbac-vs-entra-id-roles.html">Azure RBAC vs Entra ID Roles: What AZ-104 Expects You to Know</a> <span class="category">Microsoft</span> <time datetime="2026-07-18">2026-07-18</time></li></ul></section></div><!-- auto:post-end:end -->
+            </div>
+        </article>
+    </main>
+    <div id="footer-placeholder"><!-- partial:footer:start -->
+<footer class="site-footer">
+    <div class="container">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>SysOpsBits</h3>
+                <p>Azure, Microsoft 365, and PMP exam guides, hands-on labs, and honest tool comparisons for system administrators.</p>
+                <div class="social-links">
+                    <a href="https://www.linkedin.com/in/matthew-hippensteel-pmp-b4a7a8395" target="_blank" rel="noopener">LinkedIn</a>
+                </div>
+            </div>
+
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="../about.html">About</a></li>
+                    <li><a href="../contact.html">Contact</a></li>
+                    <li><a href="../store.html">Study Guides</a></li>
+                    <li><a href="../privacy-policy.html">Privacy Policy</a></li>
+                    <li><a href="../terms.html">Terms of Service</a></li>
+                    <li><a href="../affiliate-disclosure.html">Affiliate Disclosure</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-section">
+                <h3>Categories</h3>
+                <ul>
+                    <li><a href="../categories.html">All Categories</a></li>
+                    <li><a href="../microsoft.html">Microsoft</a></li>
+                    <li><a href="../guided-labs.html">Guided Labs</a></li>
+                    <li><a href="../comparisons.html">Comparisons</a></li>
+                    <li><a href="../project-management.html">Project Management</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-section support-section">
+                <h3>Free Practice Tests</h3>
+                <ul>
+                    <li><a href="../tutorials/az-140-practice-test.html">AZ-140 Practice Test</a></li>
+                    <li><a href="../tutorials/az-900-practice-test.html">AZ-900 Practice Test</a></li>
+                    <li><a href="../tutorials/az-104-practice-test.html">AZ-104 Practice Test</a></li>
+                    <li><a href="../project-management/pmp-practice-test.html">PMP Practice Test</a></li>
+                </ul>
+                <a href="https://buymeacoffee.com/mattyhip" target="_blank" rel="noopener" class="bmc-btn bmc-btn-footer">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M2,21H20V19H2M20,18H8V6H20M20,3H8V5H20M16,10V8H18V10M16,14V12H18V14M16,18V16H18V18M7,9V7H15V9M7,13V11H15V13M7,17V15H15V17"/>
+                    </svg>
+                    <span>Buy me a coffee</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2026 SysOpsBits. All rights reserved. As an Amazon Associate I earn from qualifying purchases.</p>
+            <p class="footer-legal">Microsoft, Azure, and related marks are trademarks of the Microsoft group of companies. PMP and PMBOK are registered marks of the Project Management Institute, Inc. SysOpsBits is independent and not affiliated with or endorsed by either.</p>
+        </div>
+    </div>
+</footer>
+<!-- partial:footer:end --></div>
+    <script src="../js/main.js" defer></script>
+    <script src="../js/partials.js" defer></script>
+    <script src="../js/motion.js" defer></script>
+    <script src="../js/article.js" defer></script>
+</body>
+</html>

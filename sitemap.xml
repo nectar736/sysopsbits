@@ -295,4 +295,19 @@
     <lastmod>2026-10-30</lastmod>
     <priority>0.7</priority>
   </url>
+  <url>
+    <loc>https://sysopsbits.com/tutorials/sms-voice-mfa-retirement-passkeys.html</loc>
+    <lastmod>2026-12-15</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://sysopsbits.com/tutorials/entra-pim-eligible-vs-active-roles.html</loc>
+    <lastmod>2026-12-15</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://sysopsbits.com/tutorials/avd-session-host-update.html</loc>
+    <lastmod>2026-12-15</lastmod>
+    <priority>0.7</priority>
+  </url>
 </urlset>
